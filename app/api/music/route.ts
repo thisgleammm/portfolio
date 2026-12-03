@@ -1,24 +1,23 @@
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { getNowPlaying } from '@/lib/lastfm';
+import { getNowPlaying } from '@/lib/listenbrainz';
 
 const getCachedMusic = unstable_cache(
   async () => {
-    const response = await getNowPlaying();
-    if (!response.ok) return { isPlaying: false };
-    const data = await response.json();
-    const track = data.recenttracks.track[0];
-    if (!track) return { isPlaying: false };
-
-    const isPlaying = track['@attr']?.nowplaying === 'true';
+    const now = await getNowPlaying();
+    if (!now) return { isPlaying: false };
+    const { track_metadata: t } = now.listen;
+    const caa = t.mbid_mapping;
 
     return {
-      album: track.album['#text'],
-      albumImageUrl: track.image[track.image.length - 1]['#text'],
-      artist: track.artist['#text'],
-      isPlaying,
-      songUrl: track.url,
-      title: track.name,
+      album: t.release_name,
+      albumImageUrl: caa?.caa_id && caa.caa_release_mbid
+        ? `https://coverartarchive.org/release/${caa.caa_release_mbid}/${caa.caa_id}-250.jpg`
+        : undefined,
+      artist: t.artist_name,
+      isPlaying: now.isPlaying,
+      songUrl: t.additional_info?.origin_url,
+      title: t.track_name,
     };
   },
   ['now-playing'],
