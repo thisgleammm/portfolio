@@ -26,3 +26,14 @@ export const getNowPlaying = async () => {
   if (recent[0]) return { listen: recent[0], isPlaying: false };
   return null;
 };
+
+// playing-now listens carry no MusicBrainz mapping, so fall back to iTunes search (public, no key).
+// country=ID: the US store misses many Indonesian tracks.
+export async function getItunesCover(artist: string, title: string): Promise<string | null> {
+  const term = encodeURIComponent(`${artist} ${title}`);
+  const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=1&country=ID`);
+  if (!res.ok) return null;
+  const data = await res.json();
+  const art: string | undefined = data.results?.[0]?.artworkUrl100;
+  return art ? art.replace('100x100bb', '250x250bb') : null;
+}

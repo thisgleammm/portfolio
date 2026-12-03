@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { getNowPlaying } from '@/lib/listenbrainz';
+import { getItunesCover, getNowPlaying } from '@/lib/listenbrainz';
+
+const getCachedCover = unstable_cache(getItunesCover, ['itunes-cover'], { revalidate: 86400 });
 
 const getCachedMusic = unstable_cache(
   async () => {
@@ -13,7 +15,7 @@ const getCachedMusic = unstable_cache(
       album: t.release_name,
       albumImageUrl: caa?.caa_id && caa.caa_release_mbid
         ? `https://coverartarchive.org/release/${caa.caa_release_mbid}/${caa.caa_id}-250.jpg`
-        : undefined,
+        : (await getCachedCover(t.artist_name, t.track_name).catch(() => null)) ?? undefined,
       artist: t.artist_name,
       isPlaying: now.isPlaying,
       songUrl: t.additional_info?.origin_url,

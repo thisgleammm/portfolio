@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: '*.mzstatic.com',
+      },
+      {
+        protocol: 'https',
         hostname: 'api.dicebear.com',
       },
       {
