@@ -62,6 +62,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { ScrollProgress } from "@/components/scroll-progress";
+import { Snowfall } from "@/components/snowfall";
 
 export default function RootLayout({
   children,
@@ -115,7 +116,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-
+          <Snowfall />
           <SmoothScroll>
             {children}
             <Analytics />
