@@ -78,7 +78,7 @@ export function Navbar() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-colors duration-200",
-          (isScrolled || isMenuOpen) && "bg-background"
+          isScrolled || isMenuOpen ? "bg-background" : "nav-fill"
         )}
       >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-10">

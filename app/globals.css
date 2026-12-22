@@ -125,6 +125,24 @@
   }
 }
 
+/* Fills the menu bar on scroll before React is ready, for links that open halfway down a page. */
+@supports (animation-timeline: scroll()) {
+  .nav-fill {
+    animation: nav-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 24px;
+  }
+}
+
+@keyframes nav-fill {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--background);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
