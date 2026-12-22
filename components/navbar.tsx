@@ -66,16 +66,20 @@ export function Navbar() {
   const closeMenu = React.useCallback(() => setIsMenuOpen(false), []);
   const { isSignedIn } = useUser();
 
+  // On the home page the bar stays clear until the top of the "l" has left the screen, so it never cuts the letter.
+  const fillAt = pathname === "/" ? 80 : 24;
+
   React.useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    const onScroll = () => setIsScrolled(window.scrollY > fillAt);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [fillAt]);
 
   return (
     <>
       <header
+        style={{ "--fill-at": `${fillAt}px` } as React.CSSProperties}
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-colors duration-200",
           isScrolled || isMenuOpen ? "bg-background" : "nav-fill"

@@ -130,7 +130,7 @@
   .nav-fill {
     animation: nav-fill linear both;
     animation-timeline: scroll(root);
-    animation-range: 0px 24px;
+    animation-range: calc(var(--fill-at) - 1px) var(--fill-at);
   }
 }
 
