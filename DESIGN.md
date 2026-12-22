@@ -82,7 +82,7 @@ Onest throughout, loaded with `next/font`. Hierarchy comes from size and weight:
 - Board width is 1440px, centred. Side padding is 20px on phones and 56px on wide screens.
 - The line lives in fixed columns: 31px from the left or right edge on phones; 7.6%, 50% and 92.7% on wide screens.
 - Every section keeps the current column empty. On phones that means 64px of padding on the line's side.
-- `--tape` (11px to 30px) sets the line's width. Corners, the robot and the finish box scale from it.
+- `--tape` (11px to 30px) sets the line's width. Corners and the robot scale from it.
 - Sections differ in size and side. Do not repeat one image-and-text row down a page.
 
 ## Elevation & Depth
@@ -99,7 +99,8 @@ Zones, images and panels have square corners. Buttons are pills. The line turns 
 - **Turn:** the spacer between sections that moves the line to another column.
 - **Robot:** also marks the current page in the phone menu, the missing page, and loading.
 - **ProjectVisual** (`components/project-art.tsx`): a real screenshot, or a flat drawing captioned "Illustration" when none exists.
-- **Footer:** the finish zone. The last column before it must be the right one.
+- **Footer:** a low crimson band with the call to action, then a checkered finish line across the full page. The links and the parked robot share the strip behind it. The last column before the footer must be the right one.
+- **Icon** (`app/icon.svg`): a white "g" in tape strokes on crimson. `favicon.ico` and `apple-icon.png` are rendered from it.
 - **Button:** ink pill that turns crimson on hover; `onPrimary` for crimson zones; `cta` for the one main action.
 
 Motion is the robot and little else. It holds still when the visitor asks for reduced motion.
