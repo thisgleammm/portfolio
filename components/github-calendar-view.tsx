@@ -50,7 +50,7 @@ export function GitHubContributionSkeleton() {
         <div role="status" className="pl-5 pr-16 lg:pl-14 lg:pr-[12.8%]">
             <span className="sr-only">Loading GitHub contributions…</span>
             <div className="h-10 w-2/3 bg-muted" />
-            <div className="mt-6 aspect-[53/7] min-h-[100px] w-full bg-muted" />
+            <div className="mt-6 aspect-[27/15] w-full md:aspect-[53/7] bg-muted" />
         </div>
     );
 }
@@ -92,38 +92,37 @@ export const GitHubContributionView = React.memo(function GitHubContributionView
     if (!wrap) return;
     const box = wrap.getBoundingClientRect();
     const count = Number(t.dataset.count);
-    const x = Math.min(
-      Math.max(e.clientX - box.left + wrap.scrollLeft, 80),
-      wrap.scrollWidth - 80
-    );
     setTip({
-      x,
+      x: ((e.clientX - box.left) / box.width) * 100,
       y: e.clientY - box.top,
       text: `${count === 0 ? "No" : count} contributions on ${formatContributionDate(t.dataset.date)}`,
     });
   };
 
+  // Phones stack the two halves of the year, so every square stays readable without scrolling sideways.
+  const half = Math.ceil(displayWeeks.length / 2);
+
   return (
-    <div
-      ref={wrapRef}
-      onMouseMove={onMove}
-      onMouseLeave={() => setTip(null)}
-      className="relative overflow-x-auto"
-    >
-      <div className="min-w-[760px] md:min-w-0">
-        <svg
-          viewBox={`0 0 ${displayWeeks.length * 16} ${7 * 16}`}
-          className="w-full h-auto"
-        >
-          {displayWeeks.map((week, weekIdx) => (
-            <WeekColumn key={weekIdx} week={week} offset={weekIdx * 16} />
-          ))}
-        </svg>
+    <div ref={wrapRef} onMouseMove={onMove} onMouseLeave={() => setTip(null)} className="relative">
+      <div className="space-y-3 md:flex md:space-y-0">
+        {[displayWeeks.slice(0, half), displayWeeks.slice(half)].map((weeks, idx) => (
+          <svg
+            key={idx}
+            viewBox={`0 0 ${weeks.length * 16} ${7 * 16}`}
+            className="block h-auto w-full"
+            style={{ flex: `${weeks.length} 0 0`, maxWidth: `${(weeks.length / half) * 100}%` }}
+          >
+            {weeks.map((week, weekIdx) => (
+              <WeekColumn key={weekIdx} week={week} offset={weekIdx * 16} />
+            ))}
+          </svg>
+        ))}
       </div>
       {tip && (
         <div
-          className="absolute z-10 -translate-x-1/2 -translate-y-full bg-foreground text-background px-3 py-1.5 pointer-events-none whitespace-nowrap"
-          style={{ left: tip.x, top: tip.y - 10 }}
+          className="absolute z-10 w-max max-w-full bg-foreground text-background px-3 py-1.5 pointer-events-none"
+          // Shifting by the same share as its position keeps it inside the calendar at both ends.
+          style={{ left: `${tip.x}%`, top: tip.y - 10, transform: `translate(-${tip.x}%, -100%)` }}
         >
           <p className="text-sm font-semibold">{tip.text}</p>
         </div>
