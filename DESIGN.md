@@ -97,7 +97,7 @@ Zones, images and panels have square corners. Buttons are pills. The line turns 
 
 - **Track** (`components/track.tsx`): wraps a page and draws the line through every `[data-track-turn]` in document order. Pages without the word begin with `TrackStart`. Inside `[data-track-invert]` the line turns light.
 - **Turn:** the spacer between sections that moves the line to another column.
-- **Robot:** also marks the current page in the phone menu, the missing page, and loading.
+- **Robot:** a racing line follower from above, with two white rear wheels and a crescent sensor bar on a neck. It also marks the current page in the phone menu, the missing page, and loading.
 - **ProjectVisual** (`components/project-art.tsx`): a real screenshot, or a flat drawing captioned "Illustration" when none exists.
 - **Footer:** a low crimson band with the call to action, then a checkered finish line across the full page. The links and the parked robot share the strip behind it. The last column before the footer must be the right one.
 - **Icon** (`app/icon.svg`): a white "g" in tape strokes on crimson. `favicon.ico` and `apple-icon.png` are rendered from it.

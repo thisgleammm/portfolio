@@ -36,21 +36,22 @@ export function HomeHero() {
           />
           <Link
             href={`/projects#${LATEST.slug}`}
-            className="group relative flex min-h-[320px] flex-col overflow-hidden bg-primary p-6 text-primary-foreground focus-visible:outline-foreground lg:min-h-[222px] lg:p-7"
+            className="group relative flex min-h-[360px] flex-col overflow-hidden bg-primary p-6 text-primary-foreground focus-visible:outline-foreground lg:min-h-[222px] lg:p-7"
           >
             <h2 className="text-[clamp(1.75rem,2.25vw,2rem)] lg:max-w-[56%]">{LATEST.title}</h2>
             <p className="mt-3 max-w-[34ch] leading-snug lg:max-w-[54%]">{LATEST.summary}</p>
             <svg
               viewBox="-132 -132 264 264"
               aria-hidden="true"
-              className="absolute -bottom-20 -right-6 w-[260px] transition-transform duration-500 ease-out group-hover:rotate-90 lg:-right-8 lg:bottom-auto lg:top-1/2 lg:w-[min(264px,45%)] lg:-translate-y-1/2"
+              className="absolute -bottom-24 -right-6 w-[220px] transition-transform duration-500 ease-out group-hover:-translate-x-3 lg:-right-8 lg:bottom-auto lg:top-1/2 lg:w-[min(264px,45%)] lg:-translate-y-1/2"
             >
-              <circle r="132" fill="oklch(0.22 0.008 106.5)" />
-              <circle r="110" className="fill-primary-foreground" />
-              <circle r="88" fill="oklch(0.22 0.008 106.5)" />
-              <circle r="74" className="fill-primary" />
-              <circle r="40" className="fill-primary-foreground" />
-              <rect x="-7" y="-104" width="14" height="22" className="fill-primary" />
+              <rect x="-62" y="-62" width="58" height="58" fill="oklch(0.22 0.008 106.5)" />
+              {Array.from({ length: 16 }, (_, slot) => (
+                <g key={slot} transform={`translate(${(slot % 4) * 66 - 99} ${Math.floor(slot / 4) * 66 - 99})`}>
+                  {slot !== 5 && <circle r="20" fill="none" strokeWidth="12" className="stroke-primary-foreground" />}
+                  <circle r="7" className="fill-primary-foreground" />
+                </g>
+              ))}
             </svg>
             <span className="mt-auto pt-4 text-sm">Illustration</span>
           </Link>

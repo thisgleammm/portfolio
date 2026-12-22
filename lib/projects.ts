@@ -17,6 +17,15 @@ export interface Project {
 /** Newest first. */
 export const PROJECTS: Project[] = [
   {
+    slug: "oil-cushion-unit",
+    title: "Oil Cushion Unit Assy Detection",
+    context: "PT. Kayaba Indonesia",
+    year: "2026",
+    summary: "Checks a 40-slot assembly tray through many steps and flags every slot with a missing or wrong part.",
+    tech: ["Python", "YOLO11n", "ONNX Runtime", "OpenCV", "Tkinter"],
+    art: "cushion-unit",
+  },
+  {
     slug: "oil-seal-detection",
     title: "Oil Seal Detection",
     context: "PT. Kayaba Indonesia",

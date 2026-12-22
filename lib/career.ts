@@ -18,7 +18,7 @@ export const EXPERIENCE = [
     role: "Computer Vision Developer Intern",
     place: "PT. Kayaba Indonesia",
     dates: "January 2026 to present",
-    projects: ["oil-seal-detection", "poketenashi", "leakage-tester"],
+    projects: ["oil-seal-detection", "poketenashi", "leakage-tester", "oil-cushion-unit"],
   },
   {
     role: "Member",

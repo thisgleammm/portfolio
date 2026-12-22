@@ -12,14 +12,30 @@ const SAMPLE_STEP = 4;
 const WORD = `M -${RUN_IN} 214 H 262 A 112 112 0 1 1 261.9 214 A 112 112 0 0 1 374 326 V 512 A 96 96 0 0 1 278 608 C 200 608 176 540 250 506 C 380 446 520 380 548 210 C 566 96 556 40 516 40 C 476 40 470 110 470 220 V 350 C 470 410 498 438 540 438 C 590 438 604 330 664 330 H 838 C 838 262 794 214 730 214 C 664 214 616 262 616 326 C 616 392 664 438 730 438 C 800 438 850 420 880 326 A 112 112 0 1 1 1104 326 A 112 112 0 1 1 880 326 A 112 112 0 0 1 1104 326 V 380 C 1104 418 1118 438 1142 438 C 1172 438 1172 400 1172 326 C 1172 252 1194 214 1232 214 C 1270 214 1284 246 1284 306 V 438 V 306 C 1284 246 1306 214 1342 214 C 1380 214 1394 246 1394 306`;
 const WORD_START = 70;
 
+/** A racing line follower from above, facing right: two rear wheels, and a crescent of line sensors on a neck. */
 export function Robot({ className }: { className?: string }) {
   return (
     <svg viewBox="-52 -52 104 104" className={className} aria-hidden="true">
-      <rect x="-44" y="-38" width="80" height="76" rx="16" className="fill-primary" />
-      <rect x="-32" y="-52" width="34" height="16" rx="5" className="fill-foreground" />
-      <rect x="-32" y="36" width="34" height="16" rx="5" className="fill-foreground" />
-      <rect x="34" y="-28" width="14" height="56" rx="5" className="fill-foreground" />
-      <circle cx="-6" r="14" className="fill-primary-foreground" />
+      <path d="M-40-38h14v76h-14z" className="fill-foreground" />
+      <g strokeWidth="3" className="fill-primary-foreground stroke-foreground">
+        <rect x="-49.5" y="-50.5" width="33" height="17" rx="5" />
+        <rect x="-49.5" y="33.5" width="33" height="17" rx="5" />
+      </g>
+      {/* Outlined so the board still shows in a crimson zone. */}
+      <path
+        d="M-46-19h34l16 12h30.6a26 26 0 0 0-20.6-18l5-16a42 42 0 0 1 0 82l-5-16a26 26 0 0 0 20.6-18H4l-16 12h-34z"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        className="fill-primary stroke-foreground"
+      />
+      <rect x="-42" y="-13" width="18" height="26" rx="3" className="fill-foreground" />
+      <rect x="-19" y="-8" width="13" height="16" rx="2" className="fill-primary-foreground" />
+      <path
+        d="M27.7-29.2h.01M39.5-15.8h.01M42.5 0h.01M39.5 15.8h.01M27.7 29.2h.01"
+        strokeWidth="6"
+        strokeLinecap="round"
+        className="stroke-primary-foreground"
+      />
     </svg>
   );
 }

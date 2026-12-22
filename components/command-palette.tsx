@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const COMMANDS = [
   { name: "Home", href: "/", icon: Home, desc: "Start of the line" },
-  { name: "Projects", href: "/projects", icon: LayoutGrid, desc: "All ten projects" },
+  { name: "Projects", href: "/projects", icon: LayoutGrid, desc: "All eleven projects" },
   { name: "About", href: "/about", icon: User, desc: "Experience and studies" },
   { name: "Contact", href: "/contact", icon: Mail, desc: "Get in touch" },
 ];

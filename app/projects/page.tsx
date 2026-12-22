@@ -8,10 +8,11 @@ import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "Projects",
-  description: "Ten software projects, from computer vision systems for production floors to web and mobile apps.",
+  description: "Eleven software projects, from computer vision systems for production floors to web and mobile apps.",
 };
 
-const [OIL_SEAL, SAFETY, LEAKAGE, WORKSHOP, WAREHOUSE, INVOICE, CATERING, LEARNING, TWEET_BOT, MUSIC_BOT] = PROJECTS;
+const [CUSHION_UNIT, OIL_SEAL, SAFETY, LEAKAGE, WORKSHOP, WAREHOUSE, INVOICE, CATERING, LEARNING, TWEET_BOT, MUSIC_BOT] =
+  PROJECTS;
 
 const LINK = "font-semibold underline decoration-2 underline-offset-[6px] hover:text-link-hover";
 
@@ -62,7 +63,7 @@ export default function ProjectsPage() {
               technical depth.
             </p>
             <Entry
-              project={OIL_SEAL}
+              project={CUSHION_UNIT}
               sizes="(min-width: 1024px) 52vw, 80vw"
               className="mt-14 lg:mt-20 lg:grid lg:grid-cols-[62%_1fr] lg:gap-x-[4%]"
               visual="aspect-[4/3] lg:aspect-[3/2]"
@@ -73,7 +74,7 @@ export default function ProjectsPage() {
           <Turn at="left" lg="center" />
 
           <Entry
-            project={SAFETY}
+            project={OIL_SEAL}
             sizes="(min-width: 1024px) 40vw, 80vw"
             className="pl-16 pr-5 lg:grid lg:grid-cols-[43%_1fr] lg:gap-x-[14%] lg:pl-14 lg:pr-14"
             visual="aspect-[4/3] lg:aspect-[6/5]"
@@ -83,11 +84,19 @@ export default function ProjectsPage() {
           <Turn at="right" lg="left" />
 
           <Entry
-            project={LEAKAGE}
+            project={SAFETY}
             sizes="(min-width: 1024px) 50vw, 80vw"
             className="pl-5 pr-16 lg:grid lg:grid-cols-[1fr_61%] lg:gap-x-[4%] lg:pl-[13.9%] lg:pr-14"
             visual="aspect-[4/3] lg:order-2 lg:aspect-[3/2]"
             text="lg:mt-0"
+          />
+
+          <Entry
+            project={LEAKAGE}
+            sizes="(min-width: 1024px) 40vw, 80vw"
+            className="mt-20 pl-5 pr-16 lg:mt-28 lg:grid lg:grid-cols-[52%_1fr] lg:gap-x-[5%] lg:pl-[13.9%] lg:pr-14"
+            visual="aspect-[4/3] lg:aspect-[3/2]"
+            text="lg:mt-0 lg:self-end"
           />
 
           <Turn at="left" lg="right" />

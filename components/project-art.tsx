@@ -8,42 +8,154 @@ const RED = "fill-primary";
 const FIELD = "fill-background";
 const LIGHT = "fill-primary-foreground";
 
-const ART = {
-  "oil-seal": (
-    <g transform="translate(300 200) scale(0.88)">
-      <circle r="176" className={INK} />
-      <circle r="148" className={FIELD} />
-      <circle r="120" className={INK} />
-      <circle r="102" className={RED} />
-      <circle r="54" className={FIELD} />
-      <g fill="none" strokeWidth="10" className="stroke-foreground">
-        <path d="M-226-128v-52h52M174-180h52v52M226 128v52h-52M-174 180h-52v-52" />
-      </g>
-    </g>
-  ),
-  poketenashi: (
+interface DetectionProps {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label: string;
+  /** Puts the label beside the box instead of on top. */
+  side?: boolean;
+  /** Ink instead of crimson, for a part that passes. */
+  ok?: boolean;
+}
+
+/** A detector's bounding box. */
+function Detection({ x, y, width, height, label, side, ok }: DetectionProps) {
+  const tagX = side ? x + width : x - 3;
+  const tagY = side ? y - 3 : y - 32;
+  return (
     <>
-      <path d="M0 312h600v88H0z" className={INK} opacity=".14" />
-      <path d="M40 330h84l-26 50H8zM190 330h84l-12 50h-92zM340 330h84l8 50h-92zM490 330h84l28 50h-92z" className={FIELD} />
-      <g transform="translate(300 46)">
-        <path d="M-40 84l-34 74 18 9 28-52zM40 84l36 72-18 10-30-52z" className={INK} />
-        <path d="M-48 180h42l-28 132h-34zM4 180h44l22 132H36z" className={INK} />
-        <circle cy="38" r="33" className={INK} />
-        <path d="M-39 34a39 39 0 0 1 78 0z" className={RED} />
-        <rect x="-46" y="31" width="92" height="9" rx="4" className={RED} />
-        <path d="M-36 80h72l12 104h-96z" className={RED} />
-        <path d="M-39.7 112h79.4l2.1 18h-83.6z" className={LIGHT} />
+      <rect x={x} y={y} width={width} height={height} fill="none" strokeWidth="6" className={ok ? "stroke-foreground" : "stroke-primary"} />
+      <rect x={tagX} y={tagY} width={label.length * 12 + 26} height="32" className={ok ? INK : RED} />
+      <text x={tagX + 9} y={tagY + 23} fontSize="22" fontWeight="700" className={ok ? FIELD : LIGHT}>
+        {label}
+      </text>
+    </>
+  );
+}
+
+/** An oil seal at an angle, 200 units wide. Its front shows the spring; reversed, it shows a flat face. */
+function OilSeal({ x, y, reversed }: { x: number; y: number; reversed?: boolean }) {
+  const ring = (size: number, className: string) => <ellipse rx={100 * size} ry={74 * size} className={className} />;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(32) scale(0.68)`}>
+      <path d="M91 31l-18 29A100 74 0 0 1-109-2l18-29A100 74 0 0 1 91 31z" className={INK} />
+      {ring(0.92, FIELD)}
+      {ring(0.86, INK)}
+      {!reversed && (
+        <ellipse rx="71" ry="52.5" fill="none" strokeWidth="10" strokeDasharray="5 4" className="stroke-background" />
+      )}
+      {ring(0.6, FIELD)}
+      {ring(0.54, INK)}
+      {ring(0.44, FIELD)}
+    </g>
+  );
+}
+
+const ART = {
+  // A tilted camera over two parts on a line. The seal on the second part is reversed.
+  "oil-seal": (
+    <>
+      <path d="M487 78L30 130v202h422z" className={FIELD} opacity=".6" />
+      <path d="M0 332h600v68H0z" className={INK} opacity=".14" />
+      <path d="M30 332h540v16H30z" className={INK} />
+      {[80, 190, 300, 410, 520].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="366" r="13" className={INK} />
+          <circle cx={x} cy="366" r="5" className={FIELD} />
+        </g>
+      ))}
+      <path
+        d="M94 268h92v22h34v42H60v-42h34zM299 268h92v22h34v42H265v-42h34z"
+        strokeWidth="6"
+        className="fill-background stroke-foreground"
+      />
+      <OilSeal x={150} y={208} />
+      <OilSeal x={355} y={208} reversed />
+      <path d="M512-20h14v70h-14z" className={INK} />
+      <g transform="translate(515 62) rotate(-30)">
+        <path d="M-14-22h58v44h-58zM-32-13h20v26h-20z" className={INK} />
+        <circle cx="30" cy="-8" r="5" className={RED} />
       </g>
-      <path d="M190 74V26h48M362 26h48v48M410 326v48h-48M238 374h-48v-48" fill="none" strokeWidth="10" className="stroke-foreground" />
+      <Detection x={55} y={141} width={170} height={138} label="OK" ok />
+      <Detection x={260} y={141} width={170} height={138} label="NG" />
     </>
   ),
-  leakage: (
+  // A worker outside the marked walkway, looking at a phone.
+  poketenashi: (
     <>
-      <path d="M-20 136h330a56 56 0 0 1 56 56v230" fill="none" strokeWidth="88" className="stroke-foreground" />
-      <rect x="156" y="78" width="32" height="116" rx="6" className={RED} />
-      <rect x="308" y="280" width="116" height="32" rx="6" className={RED} />
-      <path d="M480 222c23 33 34 50 34 67a34 34 0 0 1-68 0c0-17 11-34 34-67z" className={RED} />
-      <path d="M278 238v-36h36M518 202h36v36M554 306v36h-36" fill="none" strokeWidth="10" className="stroke-foreground" />
+      <path d="M0 236h600v164H0z" className={INK} opacity=".14" />
+      <path d="M176 236h78L222 400H46z" className={FIELD} />
+      <path d="M176 236h10L64 400H46zM244 236h10L222 400h-18z" className={INK} />
+      <path d="M196 262h34l-3 14h-41zM176 298h46l-4 20h-56zM150 346h62l-6 28h-76z" className={INK} opacity=".3" />
+      <g transform="translate(-38)">
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round" className="stroke-foreground">
+          <path d="M398 152l-34 38-10 34" strokeWidth="17" />
+          <path d="M392 222l-12 62-42 48" strokeWidth="27" />
+          <path d="M336 336l15 15" strokeWidth="17" />
+          <path d="M400 222l32 58 6 62" strokeWidth="27" />
+          <path d="M438 350h24" strokeWidth="17" />
+          <path d="M404 152l-7 58" strokeWidth="54" />
+        </g>
+        <g transform="translate(414 98) rotate(16)">
+          <circle r="25" className={INK} />
+          <path d="M-30-5a30 30 0 0 1 60 0h12v9h-72z" className={RED} />
+        </g>
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M404 156l14 44 38-26" strokeWidth="27" className="stroke-muted" />
+          <path d="M404 156l14 44 38-26" strokeWidth="17" className="stroke-foreground" />
+        </g>
+        <rect x="-8" y="-17" width="16" height="34" rx="3" transform="translate(465 157) rotate(18)" strokeWidth="4" className="fill-background stroke-foreground" />
+        <Detection x={316} y={56} width={172} height={312} label="Off walkway" />
+        <Detection x={444} y={130} width={42} height={54} label="Phone" side />
+      </g>
+    </>
+  ),
+  // A front fork under water in a pressurised tank. Air escapes at the seal between its two tubes.
+  leakage: (
+    <g transform="translate(42 28) scale(0.86)">
+      <path d="M62 118q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 36 0V372H62z" className={INK} opacity=".14" />
+      <path d="M62 118q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 36 0" fill="none" strokeWidth="5" className="stroke-foreground" />
+      <path d="M50 72h500v312H50zM62 84v288h476V84z" fillRule="evenodd" className={INK} />
+      <path d="M474 60h12v14h-12z" className={INK} />
+      <circle cx="480" cy="42" r="21" strokeWidth="6" className="fill-background stroke-foreground" />
+      <path d="M480 42l9-10" strokeWidth="5" strokeLinecap="round" className="stroke-primary" />
+      <g transform="translate(300 274) rotate(-18) scale(0.92)">
+        <path d="M10-14h180v28H10z" strokeWidth="5" className="fill-background stroke-foreground" />
+        <path d="M26-6h150v5H26z" className={INK} opacity=".3" />
+        <path d="M186-19h20v38h-20z" className={INK} />
+        <path d="M-150 20h26v24h-26zM-84 20h26v24h-26z" className={INK} />
+        <path d="M-196-26H0v52h-196z" className={INK} />
+        <path d="M-160-14h146v6h-146z" className={FIELD} opacity=".5" />
+        <path d="M-6-32h22v64H-6z" className={INK} />
+        <circle cx="-204" r="32" className={INK} />
+        <circle cx="-204" r="14" className={FIELD} />
+      </g>
+      <g strokeWidth="4" className="fill-primary-foreground stroke-[oklch(0.22_0.008_106.5)]">
+        {[[302, 242, 6], [314, 228, 8], [294, 220, 9], [310, 204, 11], [286, 194, 8], [328, 188, 9], [300, 174, 13], [324, 160, 8], [280, 160, 10], [306, 144, 9]].map(([cx, cy, r]) => (
+          <circle key={cy + cx * 1000} cx={cx} cy={cy} r={r} />
+        ))}
+      </g>
+      <Detection x={258} y={128} width={92} height={122} label="Leak" side />
+    </g>
+  ),
+  // A tray of 5 x 8 rods from above, each holding a ring. One rod is bare and one ring is the wrong size.
+  "cushion-unit": (
+    <>
+      <rect x="50" y="81" width="406" height="256" strokeWidth="10" className="fill-background stroke-foreground" />
+      {Array.from({ length: 40 }, (_, slot) => {
+        const ring = slot === 2 ? 0 : slot === 31 ? 12 : 19;
+        return (
+          <g key={slot} transform={`translate(${78 + (slot % 8) * 50} ${109 + Math.floor(slot / 8) * 50})`}>
+            <circle r={ring} className={INK} />
+            <circle r={ring * 0.6} className={FIELD} />
+            <circle r="5" className={INK} />
+          </g>
+        );
+      })}
+      <Detection x={154} y={85} width={48} height={48} label="Missing" />
+      <Detection x={404} y={235} width={48} height={48} label="Wrong" side />
     </>
   ),
   warehouse: (
