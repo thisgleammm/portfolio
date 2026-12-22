@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { lastAtOrBelow, roundedPath, routeTurns, type Point } from "@/lib/track-path";
+import { drawLine, flatten, lastAtOrBelow, roundedPath, routeTurns, walk, type Point } from "@/lib/track-path";
 
 // The run-in is drawn this far past the left edge so the line meets it on any screen width.
 const RUN_IN = 3000;
@@ -11,6 +11,13 @@ const SAMPLE_STEP = 4;
 // One stroke that writes "gleam" on a 1440 x 640 board.
 const WORD = `M -${RUN_IN} 214 H 262 A 112 112 0 1 1 261.9 214 A 112 112 0 0 1 374 326 V 512 A 96 96 0 0 1 278 608 C 200 608 176 540 250 506 C 380 446 520 380 548 210 C 566 96 556 40 516 40 C 476 40 470 110 470 220 V 350 C 470 410 498 438 540 438 C 590 438 604 330 664 330 H 838 C 838 262 794 214 730 214 C 664 214 616 262 616 326 C 616 392 664 438 730 438 C 800 438 850 420 880 326 A 112 112 0 1 1 1104 326 A 112 112 0 1 1 880 326 A 112 112 0 0 1 1104 326 V 380 C 1104 418 1118 438 1142 438 C 1172 438 1172 400 1172 326 C 1172 252 1194 214 1232 214 C 1270 214 1284 246 1284 306 V 438 V 306 C 1284 246 1306 214 1342 214 C 1380 214 1394 246 1394 306`;
 const WORD_START = 70;
+const WORD_PIECES = flatten(WORD);
+
+// Draws the line while the page is still loading; the effect in Track takes over once React is ready.
+const DRAW_EARLY = `(board => new ResizeObserver((_, observer) => {
+  if ("trackReady" in board.dataset) observer.disconnect();
+  else if (board.offsetWidth) (${drawLine})(board, ${RUN_IN}, ${routeTurns}, ${roundedPath});
+}).observe(board))(document.currentScript.parentElement)`;
 
 /** A racing line follower from above, facing right: two rear wheels, and a crescent of line sensors on a neck. */
 export function Robot({ className }: { className?: string }) {
@@ -95,9 +102,6 @@ type Course = { points: Point[]; wordEnd: number; deepest: number[]; tape: numbe
  */
 export function Track({ children }: { children: React.ReactNode }) {
   const boardRef = React.useRef<HTMLDivElement>(null);
-  const lineRef = React.useRef<SVGPathElement>(null);
-  const invertedRef = React.useRef<SVGPathElement>(null);
-  const clipRef = React.useRef<SVGRectElement>(null);
   const robotRef = React.useRef<HTMLDivElement>(null);
   const clipId = React.useId();
 
@@ -108,62 +112,28 @@ export function Track({ children }: { children: React.ReactNode }) {
     let course: Course | null = null;
     let position = 0;
     let heading = 0;
+    let speed = 0;
     let frame = 0;
     let last = 0;
 
     const measure = () => {
-      const origin = board.getBoundingClientRect();
-      const tape = parseFloat(getComputedStyle(lineRef.current!).strokeWidth);
-      const locate = (el: Element): Point => {
-        const box = el.getBoundingClientRect();
-        return { x: box.left - origin.left, y: box.top - origin.top };
-      };
-
-      const points: Point[] = [];
-      const word = board.querySelector<SVGPathElement>("[data-track-word]");
-      let lead = "";
-      let start: Point;
-      if (word) {
-        const svg = word.ownerSVGElement!;
-        const offset = locate(svg);
-        const scale = svg.getBoundingClientRect().width / 1440;
-        const length = word.getTotalLength();
+      const { d, tape, offset, scale } = drawLine(board, RUN_IN);
+      const line = flatten(d);
+      let points: Point[] = [];
+      if (board.querySelector("[data-track-word]")) {
         // On phones the word starts off-screen, so move the start until the whole robot shows.
         const wordStart = Math.max(WORD_START, (robot.offsetWidth / 2 + 4 - offset.x) / scale);
-        for (let at = RUN_IN + wordStart; at < length; at += SAMPLE_STEP / scale) {
-          const p = word.getPointAtLength(at);
-          points.push({ x: offset.x + p.x * scale, y: offset.y + p.y * scale });
-        }
-        start = points[points.length - 1];
-      } else {
-        start = locate(board.querySelector("[data-track-start]")!);
-        lead = `M ${-RUN_IN} ${start.y} L `;
+        const pieces = WORD_PIECES.map((p) => ({ x: offset.x + p.x * scale, y: offset.y + p.y * scale }));
+        points = walk(pieces, SAMPLE_STEP, (RUN_IN + wordStart) * scale);
       }
       const wordEnd = points.length;
-
-      const turns = [...board.querySelectorAll("[data-track-turn]")].map(locate);
-      const route = routeTurns(start, turns);
-      if (lead) route.unshift({ x: -RUN_IN, y: start.y });
-      const line = lineRef.current!;
-      const d = roundedPath(route, tape * 2);
-      line.setAttribute("d", d);
-      invertedRef.current!.setAttribute("d", d);
-      const length = line.getTotalLength();
-      for (let at = lead ? RUN_IN + tape * 2 : 0; at < length; at += SAMPLE_STEP) {
-        const { x, y } = line.getPointAtLength(at);
-        points.push({ x, y });
-      }
-
-      const inverted = board.querySelector("[data-track-invert]");
-      if (inverted) {
-        clipRef.current!.setAttribute("y", String(locate(inverted).y));
-        clipRef.current!.setAttribute("height", String(inverted.getBoundingClientRect().height));
-      }
+      points = points.concat(walk(line, SAMPLE_STEP, wordEnd ? 0 : RUN_IN + tape * 2));
 
       // The word doubles back on itself, so only the line after it counts as depth.
       let depth = -Infinity;
       const deepest = points.map((p, i) => (depth = i < wordEnd ? depth : Math.max(depth, p.y)));
-      if (course) position *= points.length / course.points.length;
+      // Content that loads further down must not move a robot that is still on the word.
+      if (course) position = position < course.wordEnd ? (position / course.wordEnd) * wordEnd : position + wordEnd - course.wordEnd;
       course = { points, wordEnd, deepest, tape };
       board.dataset.trackReady = "";
       place();
@@ -171,29 +141,37 @@ export function Track({ children }: { children: React.ReactNode }) {
 
     const place = () => {
       const { points } = course!;
-      const p = points[Math.min(Math.round(position), points.length - 1)];
-      robot.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) rotate(${heading}rad)`;
+      const at = Math.max(0, Math.min(position, points.length - 1));
+      const [a, b] = [points[Math.floor(at)], points[Math.ceil(at)]];
+      const x = a.x + (b.x - a.x) * (at % 1);
+      const y = a.y + (b.y - a.y) * (at % 1);
+      robot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${heading}rad)`;
       robot.style.visibility = "visible";
     };
 
-    // The robot aims for a point just below mid-screen, and for the finish once the page ends.
-    const target = () => {
-      const height = window.innerHeight;
-      const scrollable = document.documentElement.scrollHeight - height;
-      const progress = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 1;
-      const limit = height * (0.6 + 0.4 * progress) - board.getBoundingClientRect().top;
-      return lastAtOrBelow(course!.deepest, limit);
-    };
-
     const drive = (now: number) => {
-      const { points, wordEnd, tape } = course!;
+      const { points, wordEnd, deepest, tape } = course!;
       // A frame's timestamp can be older than the performance.now() taken in wake().
       const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
       last = now;
-      const gap = target() - position;
-      const cruise = (tape * 55) / SAMPLE_STEP;
-      const limit = position < wordEnd && window.scrollY < 40 ? cruise : Math.max(cruise, Math.abs(gap) * 3);
-      const speed = Math.max(-limit, Math.min(limit, gap * 6));
+
+      // The robot aims for a point just below mid-screen, and for the finish once the page ends.
+      const height = window.innerHeight;
+      const scrollable = document.documentElement.scrollHeight - height;
+      const progress = scrollable > 0 ? Math.min(window.scrollY / scrollable, 1) : 1;
+      const top = -board.getBoundingClientRect().top;
+      const target = lastAtOrBelow(deepest, top + height * (0.6 + 0.4 * progress));
+
+      // Left behind out of sight, it rejoins at the edge of the screen instead of racing through the page.
+      const { y } = points[Math.min(Math.round(position), points.length - 1)];
+      const margin = robot.offsetHeight;
+      if (y < top - margin) position = Math.max(position, lastAtOrBelow(deepest, top - margin));
+      if (y > top + height + margin) position = Math.min(position, lastAtOrBelow(deepest, top + height + margin));
+
+      const gap = target - position;
+      const limit = (tape * (position < wordEnd && window.scrollY < 40 ? 18 : 36)) / SAMPLE_STEP;
+      // Easing four times as fast as it closes the gap is what stops it from overshooting.
+      speed += (Math.max(-limit, Math.min(limit, gap * 2)) - speed) * Math.min(1, dt * 8);
       position += speed * dt;
 
       const at = Math.max(1, Math.min(points.length - 2, Math.round(position)));
@@ -213,8 +191,8 @@ export function Track({ children }: { children: React.ReactNode }) {
     };
 
     const observer = new ResizeObserver(() => {
-      // Leaving the page empties the refs before this effect is cleaned up.
-      if (!lineRef.current) return;
+      // Leaving the page removes the board before this effect is cleaned up.
+      if (!board.isConnected) return;
       measure();
       wake();
     });
@@ -230,16 +208,19 @@ export function Track({ children }: { children: React.ReactNode }) {
   const line = {
     fill: "none",
     style: { strokeWidth: "var(--tape)" },
+    "data-track-line": "",
+    // The path is drawn before React loads, so React finds an attribute it did not write.
+    suppressHydrationWarning: true,
   };
 
   return (
     <div ref={boardRef} className="relative isolate mx-auto w-full max-w-[1440px]">
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible">
         <clipPath id={clipId}>
-          <rect ref={clipRef} x={-RUN_IN} width={RUN_IN * 3} />
+          <rect data-track-clip x={-RUN_IN} width={RUN_IN * 3} suppressHydrationWarning />
         </clipPath>
-        <path ref={lineRef} {...line} className="stroke-foreground" />
-        <path ref={invertedRef} {...line} clipPath={`url(#${clipId})`} className="stroke-primary-foreground" />
+        <path {...line} className="stroke-foreground" />
+        <path {...line} clipPath={`url(#${clipId})`} className="stroke-primary-foreground" />
       </svg>
       {children}
       <div
@@ -249,6 +230,12 @@ export function Track({ children }: { children: React.ReactNode }) {
       >
         <Robot className="block w-full" />
       </div>
+      <script
+        // Only the server's HTML runs it. React warns about a runnable script when it renders one in the browser.
+        type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: DRAW_EARLY }}
+      />
     </div>
   );
 }
