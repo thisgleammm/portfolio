@@ -8,13 +8,14 @@ const [LATEST] = PROJECTS;
 
 export function HomeHero() {
   return (
+    // The top padding keeps the tall "l" clear of the menu bar.
     // Capped by height as well, so the action stays in the first view on short laptops.
-    <section className="pt-20 lg:w-[min(98.5%,155svh)] lg:pt-0">
+    <section className="pt-20 lg:w-[clamp(720px,190svh-430px,98.5%)] lg:pt-16">
       <TrackWord className="-ml-[4%] block w-[101%] lg:ml-0 lg:w-full" />
 
       <div className="lg:grid lg:grid-cols-[52.8%_1fr]">
         <div className="max-w-[640px] px-5 pr-14 pt-8 sm:pt-12 lg:pl-14 lg:pr-0 lg:pt-1">
-          <h1 className="text-[clamp(2rem,3.3vw,3rem)]">I build systems people actually use.</h1>
+          <h1 className="text-[clamp(2rem,min(3.3vw,5.4svh),3rem)]">I build systems people actually use.</h1>
           <p className="mt-3 text-lg text-muted-foreground lg:text-[clamp(1rem,1.25vw,1.125rem)]">
             Web apps, mobile apps, and camera systems for production floors.
           </p>
