@@ -56,8 +56,11 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!lenisRef) return;
 
-    // reset scroll to top immediately on navigation
-    lenisRef.scrollTo(0, { immediate: true });
+    // reset scroll to top immediately on navigation, unless the link points at a section
+    // Lenis caps targets at the height it last measured, which is still the previous page's.
+    lenisRef.resize();
+    const section = document.getElementById(window.location.hash.slice(1));
+    lenisRef.scrollTo(section ?? 0, { immediate: true });
     
     // Re-calculate dimensions (Wait for DOM to update)
     const timeoutId = setTimeout(() => {

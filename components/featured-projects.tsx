@@ -1,193 +1,73 @@
-"use client";
-
-import * as React from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { ProjectVisual } from "@/components/project-art";
+import { Turn } from "@/components/track";
+import { cn } from "@/lib/utils";
+import { PROJECTS, type Project } from "@/lib/projects";
 
-interface MinimalProject {
-  title: string;
-  year: string;
-  tech: string[];
-  href: string;
-}
+// The newest one is already in the hero.
+const [, SAFETY, LEAKAGE, WORKSHOP, ...REST] = PROJECTS;
 
-const PROJECTS: MinimalProject[] = [
-  {
-    title: "Oil Seal Detection",
-    year: "2026",
-    tech: ["Python", "YOLOv11n", "MySQL", "ResNet18 ONNX", "Laravel", "Tailwind CSS"],
-    href: "",
-  },
-  {
-    title: "POKETENASHI Safety Detection",
-    year: "2026",
-    tech: ["Python", "TensorFlow", "MySQL", "YOLO"],
-    href: "",
-  },
-  {
-    title: "Leakage Tester",
-    year: "2026",
-    tech: ["Python", "Raspberry Pi", "MySQL", "Open CV"],
-    href: "",
-  },
-  {
-    title: "Motorcycle Workshop Management Application | Raffli Motor",
-    year: "2025",
-    tech: ["Flutter", "PostgreSQL", "Supabase", "Dart", "Next.js"],
-    href: "https://github.com/thisgleammm/rafflimotor",
-  },
-  {
-    title: "Warehouse System | Reisen Gear",
-    year: "2025",
-    tech: ["PHP", "MariaDB", "Bootstrap"],
-    href: "",
-  },
-  {
-    title: "Digital Invoice System | Lombok NTB Pearls",
-    year: "2025",
-    tech: ["PHP", "MariaDB", "Bootstrap"],
-    href: "",
-  },
-  {
-    title: "SEACATERING",
-    year: "2025",
-    tech: ["Next.js", "Tailwind CSS", "PostgreSQL"],
-    href: "https://github.com/thisgleammm/seacatering",
-  },
-  {
-    title: "SIMPEL | STMI Interactive Management Platform for E-Learning",
-    year: "2024",
-    tech: ["Laravel", "Tailwind CSS", "MySQL", "Alpine JS"],
-    href: "https://github.com/thisgleammm/stmi-lms",
-  },
-  {
-    title: "Beezleboy Discord Bot",
-    year: "2022",
-    tech: ["Javascript", "Discord.js"],
-    href: "https://github.com/thisgleam/BeezleboyBot",
-  },
-  {
-    title: "Discord Music Bot",
-    year: "2021",
-    tech: ["Javascript", "Discord.js"],
-    href: "https://github.com/thisgleam/thisgleam-botmusic",
-  },
-];
-
-export function FeaturedProjects() {
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
-
-  const scrollLineScale = useTransform(scrollYProgress, [0.1, 0.9], [0, 1]);
-  const scrollLineOpacity = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
-
+function ProjectText({ project, className }: { project: Project; className?: string }) {
   return (
-    <section 
-      id="projects" 
-      ref={containerRef}
-      className="w-full py-32 px-6 bg-background relative transition-colors duration-500 overflow-hidden"
-    >
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-12 lg:gap-24 relative">
-          
-          {/* Sticky Header Column */}
-          <div className="lg:sticky lg:top-32 h-fit space-y-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="space-y-4"
-            >
-              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/60 block">Selected Works</span>
-              <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none italic text-primary">
-                Recent <br /> <span className="text-foreground not-italic">work</span>
-              </h2>
-            </motion.div>
-
-            <Link 
-              href="/projects" 
-              className="inline-flex items-center gap-2 group mt-8"
-            >
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors">
-                Explore Full Archive
-              </span>
-              <div className="w-8 h-8 rounded-full border border-accent-muted/20 flex items-center justify-center group-hover:border-primary group-hover:bg-primary transition-all">
-                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-white transition-colors" />
-              </div>
-            </Link>
-          </div>
-
-          {/* Scrolling Projects Column */}
-          <div className="relative">
-            {/* Scroll Progress Line */}
-            <div className="absolute -left-12 top-0 bottom-0 w-px bg-accent-muted/10 hidden lg:block">
-              <motion.div 
-                style={{ scaleY: scrollLineScale, opacity: scrollLineOpacity }}
-                className="w-px h-full bg-primary origin-top will-change-transform"
-              />
-            </div>
-
-            <div className="flex flex-col border-t border-accent-muted/20">
-              {PROJECTS.map((project, index) => (
-                <ProjectItem key={project.title} project={project} index={index} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div className={cn("mt-6 lg:mt-0", className)}>
+      <h3 className="text-[clamp(1.75rem,2.7vw,2.4rem)]">
+        <Link href={`/projects#${project.slug}`} className="hover:text-link-hover">
+          {project.title}
+        </Link>
+      </h3>
+      <p className="mt-3 font-semibold">
+        {project.context}, {project.year}
+      </p>
+      <p className="mt-4 max-w-[46ch] text-lg">{project.summary}</p>
+      <p className="mt-4 text-muted-foreground">{project.tech.join(", ")}</p>
+    </div>
   );
 }
 
-function ProjectItem({ project, index }: { project: MinimalProject; index: number }) {
+export function FeaturedProjects() {
   return (
-    <motion.a
-      href={project.href}
-      target="_blank"
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10%" }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="group flex flex-col md:flex-row md:items-center justify-between py-10 border-b border-accent-muted/20 hover:bg-accent-muted/5 transition-colors duration-300 px-4 -mx-4 rounded-2xl relative overflow-hidden opacity-0"
-    >
-      <div className="relative z-10 flex flex-col gap-2 pointer-events-none">
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono font-bold text-primary/40 group-hover:text-primary transition-colors">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <span className="text-[10px] font-mono text-muted-foreground/60">
-            {project.year}
-          </span>
-        </div>
-        <h3 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground transition-[transform,color] duration-300 group-hover:translate-x-2 leading-none uppercase italic group-hover:text-primary">
-          {project.title}
-        </h3>
+    <section id="projects">
+      <div className="pl-16 pr-5 pt-24 lg:grid lg:grid-cols-[43%_1fr] lg:gap-x-[11.2%] lg:pl-14 lg:pr-14 lg:pt-16">
+        <h2 className="text-[clamp(2.5rem,4.2vw,3.75rem)] lg:col-start-1 lg:row-start-1">Recent work</h2>
+        <ProjectVisual
+          project={SAFETY}
+          sizes="(min-width: 1024px) 42vw, 80vw"
+          className="mt-8 aspect-[4/3] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:aspect-[5/4]"
+        />
+        <ProjectText project={SAFETY} className="lg:col-start-1 lg:row-start-2 lg:mt-16" />
       </div>
 
-      <div className="relative z-10 mt-6 md:mt-0 flex items-center gap-6 pointer-events-none">
-        <div className="flex flex-wrap gap-2">
-          {project.tech.map(t => (
-            <span
-              key={t}
-              className="px-3 py-1 bg-muted/40 text-[9px] font-black uppercase tracking-tighter opacity-40 group-hover:opacity-100 transition-opacity border border-accent-muted/10 rounded-full"
-            >
-              {t}
-            </span>
+      <Turn at="right" lg="left" />
+
+      <div className="pl-5 pr-16 lg:grid lg:grid-cols-[48.5%_1fr] lg:gap-x-[4%] lg:pl-[13.9%] lg:pr-14">
+        <ProjectVisual project={LEAKAGE} sizes="(min-width: 1024px) 42vw, 80vw" className="aspect-[4/3] lg:aspect-[8/5]" />
+        <ProjectText project={LEAKAGE} className="lg:pt-10" />
+      </div>
+
+      <Turn at="left" lg="right" />
+
+      <div className="pl-16 pr-5 lg:pl-14 lg:pr-[12.8%]">
+        <div className="lg:grid lg:grid-cols-[62%_1fr] lg:gap-x-[4%]">
+          <ProjectVisual project={WORKSHOP} sizes="(min-width: 1024px) 53vw, 80vw" className="aspect-video" />
+          <ProjectText project={WORKSHOP} className="lg:pt-4" />
+        </div>
+
+        <ul className="mt-16 border-b-2 border-foreground lg:mt-24">
+          {REST.map((project) => (
+            <li key={project.slug}>
+              <Link
+                href={`/projects#${project.slug}`}
+                className="group grid gap-x-6 gap-y-1 border-t-2 border-foreground py-5 transition-colors hover:text-link-hover lg:grid-cols-[64px_1.25fr_1fr_1.5fr] lg:items-baseline"
+              >
+                <span className="tabular-nums text-muted-foreground max-lg:order-2">{project.year}</span>
+                <span className="text-xl font-bold tracking-tight">{project.title}</span>
+                <span className="text-muted-foreground max-lg:order-3 max-lg:empty:hidden">{project.context}</span>
+                <span className="text-muted-foreground max-lg:order-4">{project.tech.join(", ")}</span>
+              </Link>
+            </li>
           ))}
-        </div>
-        <div className="hidden md:flex w-12 h-12 rounded-full border border-accent-muted/10 items-center justify-center opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-[opacity,transform] duration-300">
-          <ArrowUpRight className="w-5 h-5 text-primary" />
-        </div>
+        </ul>
       </div>
-
-      {/* Background Hover Effect */}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-      />
-    </motion.a>
+    </section>
   );
 }

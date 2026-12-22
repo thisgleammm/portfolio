@@ -33,51 +33,37 @@ export function MusicWidget() {
     return () => clearInterval(interval);
   }, []);
 
-  if (!data) return (
-    <div className="glass capsule flex items-center gap-3 px-4 py-1.5 opacity-50 grayscale">
-      <Music className="w-4 h-4 text-primary animate-pulse" />
-      <span className="text-xs font-medium text-foreground">Connecting…</span>
-    </div>
-  );
+  const status = !data ? "Checking what’s playing…" : data.isPlaying ? "Now playing" : "Not playing right now";
 
   return (
-    <a 
-      href="https://open.spotify.com/user/9cwjufmua8kgvf6py6g9igc7m" 
-      target="_blank" 
+    <a
+      href="https://open.spotify.com/user/9cwjufmua8kgvf6py6g9igc7m"
+      target="_blank"
       rel="noopener noreferrer"
-      aria-label="View Spotify Profile"
-      className="glass capsule flex items-center gap-3 px-4 py-1.5 hover:bg-accent-muted transition-all group overflow-hidden max-w-[240px] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="group flex w-fit max-w-full items-center gap-4"
     >
-      <div className="relative flex items-center justify-center w-8 h-8 rounded-md bg-black/10 dark:bg-white/10 overflow-hidden shrink-0">
-        {data.albumImageUrl ? (
-          <Image 
-            src={data.albumImageUrl} 
-            alt={data.album || "Album Art"} 
-            width={32}
-            height={32}
-          />
+      <span className="flex size-14 shrink-0 items-center justify-center bg-muted">
+        {data?.albumImageUrl ? (
+          <Image src={data.albumImageUrl} alt="" width={56} height={56} className="size-full object-cover" />
         ) : (
-          <Music className="w-4 h-4 text-primary" />
+          <Music aria-hidden="true" className="size-6" />
         )}
-      </div>
-
-      <div className="flex flex-col min-w-0">
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-            {data.isPlaying ? "Now Playing" : "Offline"}
-          </span>
-          {data.isPlaying && (
-            <div className="flex gap-0.5 h-2 items-end">
-              <div className="w-0.5 bg-primary animate-[bounce-slow_1s_infinite]" style={{ height: '60%' }}></div>
-              <div className="w-0.5 bg-primary animate-[bounce-slow_0.8s_infinite]" style={{ height: '100%' }}></div>
-              <div className="w-0.5 bg-primary animate-[bounce-slow_1.2s_infinite]" style={{ height: '40%' }}></div>
-            </div>
+      </span>
+      <span className="min-w-0">
+        <span className="flex items-center gap-2 text-muted-foreground">
+          {status}
+          {data?.isPlaying && (
+            <span aria-hidden="true" className="flex h-3 items-end gap-0.5">
+              <span className="h-2/3 w-[3px] origin-bottom animate-[bounce-slow_1s_infinite] bg-primary" />
+              <span className="h-full w-[3px] origin-bottom animate-[bounce-slow_0.8s_infinite] bg-primary" />
+              <span className="h-1/2 w-[3px] origin-bottom animate-[bounce-slow_1.2s_infinite] bg-primary" />
+            </span>
           )}
-        </div>
-        <div className="truncate text-xs font-semibold tracking-tight text-foreground">
-          {data.title ? `${data.artist} - ${data.title}` : "Not Listening"}
-        </div>
-      </div>
+        </span>
+        <span className="block truncate font-semibold group-hover:text-link-hover">
+          {data?.title ? `${data.title}, ${data.artist}` : "My Spotify profile"}
+        </span>
+      </span>
     </a>
   );
 }

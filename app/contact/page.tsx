@@ -1,4 +1,3 @@
-import * as React from "react";
 import ContactContent from "./ContactContent";
 
 export const metadata = {

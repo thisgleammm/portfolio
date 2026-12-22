@@ -2,161 +2,128 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Menu, X, Home as HomeIcon, LayoutGrid, User as UserIcon, Mail } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
 import { useUser, SignInButton, UserButton } from "@clerk/nextjs";
-import { LiveChatWidget } from "@/components/live/live-chat";
 import { CommandPalette } from "@/components/command-palette";
+import { LiveChatWidget } from "@/components/live/live-chat";
+import { Robot } from "@/components/track";
+import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { name: "Home", href: "/", icon: <HomeIcon className="w-4 h-4" /> },
-  { name: "My Projects", href: "/projects", icon: <LayoutGrid className="w-4 h-4" /> },
-  { name: "About Me", href: "/about", icon: <UserIcon className="w-4 h-4" /> },
+  { name: "Projects", href: "/projects" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
 ];
 
-const NAV_VARIANTS = {
-  hidden: { y: -20, opacity: 0 },
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: {
-      duration: 0.8,
-      ease: [0.16, 1, 0.3, 1] as const,
-    },
-  },
-};
-
-const MobileMenu = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+function MobileMenu({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
+  const { isSignedIn } = useUser();
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-40 bg-background 2xl:hidden flex flex-col items-center justify-center p-6"
-        >
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            className="flex flex-col gap-6 w-full max-w-xs"
-          >
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={onClose}
-                  className={`flex items-center gap-4 text-2xl font-bold transition-colors focus-visible:text-primary outline-none ${isActive ? "text-primary" : "text-foreground hover:text-primary"
-                    }`}
-                >
-                  <div className={`scale-125 ${isActive ? "text-primary" : ""}`}>{link.icon}</div>
-                  {link.name}
-                </Link>
-              );
-            })}
+    <div className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background xl:hidden" data-lenis-prevent="true">
+      <nav aria-label="Menu" className="relative flex min-h-full flex-col justify-center gap-9 py-24 pl-20 pr-5">
+        <span aria-hidden="true" className="absolute inset-y-0 left-[31px] w-[var(--tape)] -translate-x-1/2 bg-foreground" />
+        {[{ name: "Home", href: "/" }, ...NAV_LINKS].map((link) => {
+          const isActive = pathname === link.href;
+          return (
             <Link
-              href="/contact"
+              key={link.name}
+              href={link.href}
               onClick={onClose}
-              className={`flex items-center gap-4 text-2xl font-bold transition-colors focus-visible:text-primary outline-none ${pathname === "/contact" ? "text-primary" : "text-foreground hover:text-primary"
-                }`}
+              aria-current={isActive ? "page" : undefined}
+              className="relative w-fit text-[2.5rem] font-extrabold leading-none tracking-tight hover:text-link-hover"
             >
-              <Mail className={`w-6 h-6 ${pathname === "/contact" ? "text-primary" : ""}`} />
-              Contact Me
+              {isActive && (
+                <Robot className="absolute -left-[49px] top-1/2 w-[calc(var(--tape)*2.4+10px)] -translate-x-1/2 -translate-y-1/2 rotate-90" />
+              )}
+              {link.name}
             </Link>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          );
+        })}
+        {!isSignedIn && (
+          <SignInButton mode="modal">
+            <Button size="cta" className="mt-2 w-fit">Log in</Button>
+          </SignInButton>
+        )}
+      </nav>
+    </div>
   );
-};
+}
 
 export function Navbar() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
-  const toggleMenu = React.useCallback(() => setIsMenuOpen(prev => !prev), []);
+  const [isScrolled, setIsScrolled] = React.useState(false);
   const closeMenu = React.useCallback(() => setIsMenuOpen(false), []);
   const { isSignedIn } = useUser();
 
+  React.useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <>
-      <motion.nav
-        initial="hidden"
-        animate="visible"
-        variants={{
-          visible: { transition: { staggerChildren: 0.05 } }
-        }}
-        className="fixed top-0 flex w-full items-center justify-between p-4 md:p-6 z-50 bg-background border-b border-border/40"
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-colors duration-200",
+          (isScrolled || isMenuOpen) && "bg-background"
+        )}
       >
-        <div className="flex-1 flex justify-start">
-          <motion.div variants={NAV_VARIANTS}>
-            <Link href="/" className="glass capsule flex items-center gap-3 hover:bg-accent-muted transition-colors active:scale-95 group focus-visible:ring-2 focus-visible:ring-primary outline-none">
-              <span className="font-semibold tracking-tight text-sm md:text-base">thisgleam</span>
-            </Link>
-          </motion.div>
-        </div>
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 lg:px-10">
+          <Link href="/" className="text-lg font-extrabold tracking-tight hover:text-link-hover">
+            Gleam
+          </Link>
 
-        <div className="absolute left-1/2 -translate-x-1/2 hidden 2xl:block">
-          <motion.div variants={NAV_VARIANTS} className="glass capsule flex items-center gap-6">
-            {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href;
-              return (
+          <div className="flex items-center gap-1 xl:gap-2">
+            <nav aria-label="Main" className="mr-2 hidden items-center gap-7 xl:flex">
+              {NAV_LINKS.map((link) => (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`flex items-center gap-2 text-sm font-medium transition-colors focus-visible:text-primary outline-none ${isActive ? "text-primary" : "text-foreground hover:text-primary"
-                    }`}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className="font-semibold decoration-[3px] underline-offset-8 hover:text-link-hover aria-[current=page]:underline"
                 >
-                  {link.icon}
                   {link.name}
                 </Link>
-              );
-            })}
-          </motion.div>
-        </div>
-
-        <div className="flex-1 flex justify-end items-center gap-2 md:gap-3">
-          <motion.div variants={NAV_VARIANTS} className="flex items-center gap-2 md:gap-3">
+              ))}
+            </nav>
+            <LiveChatWidget />
             <CommandPalette />
             <ThemeToggle />
-            <Link
-              href="/contact"
-              className={`glass capsule hidden 2xl:flex items-center gap-2 text-sm font-medium transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary outline-none ${pathname === "/contact" ? "bg-accent-muted text-primary" : "hover:bg-accent-muted"
-                }`}
-            >
-              <Mail className="w-4 h-4" />
-              Contact Me
-            </Link>
-            <LiveChatWidget />
             {isSignedIn ? (
               <UserButton />
             ) : (
               <SignInButton mode="modal">
-                <button className="bg-primary text-white hover:bg-primary/90 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 hidden sm:block shadow-lg shadow-primary/20">
-                  Log In
-                </button>
+                <Button variant="ghost" size="lg" className="hidden sm:inline-flex">Log in</Button>
               </SignInButton>
             )}
-
-            <button
-              onClick={toggleMenu}
-              className="2xl:hidden glass capsule p-2 flex items-center justify-center hover:bg-accent-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none"
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              className="xl:hidden"
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
             >
-              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </motion.div>
+              {isMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+            </Button>
+          </div>
         </div>
-      </motion.nav>
+      </header>
 
-      <MobileMenu isOpen={isMenuOpen} onClose={closeMenu} />
+      {isMenuOpen && <MobileMenu onClose={closeMenu} />}
     </>
   );
 }

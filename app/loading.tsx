@@ -1,17 +1,16 @@
-import * as React from "react";
+import { Robot } from "@/components/track";
 
 export default function Loading() {
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-background z-50">
-      <div className="flex flex-col items-center gap-6">
-        <div className="relative flex items-center justify-center h-20 w-20">
-          <div className="absolute inset-0 border-t-2 border-primary rounded-full animate-spin h-full w-full" />
-          <div className="h-4 w-4 bg-primary rounded-full animate-pulse" />
-        </div>
-        <span className="text-sm font-bold tracking-[0.3em] uppercase opacity-40 animate-pulse text-foreground">
-          Establishing Connection
-        </span>
+    <div role="status" className="flex min-h-svh flex-col items-center justify-center gap-10">
+      {/* The ring turns with the robot fixed to its top edge. Reduced motion is handled in globals.css. */}
+      <div
+        aria-hidden="true"
+        className="relative size-[calc(var(--tape)*10)] animate-spin rounded-full border-[length:var(--tape)] border-foreground [animation-duration:3s]"
+      >
+        <Robot className="absolute left-1/2 top-[calc(var(--tape)/-2)] w-[calc(var(--tape)*2.4+10px)] -translate-x-1/2 -translate-y-1/2" />
       </div>
+      <p className="text-lg font-semibold">Loading…</p>
     </div>
   );
 }

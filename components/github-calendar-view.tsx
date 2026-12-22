@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
 
 interface ContributionDay {
   date: string;
@@ -36,11 +35,11 @@ const formatContributionDate = (dateStr: string) => {
 
 const getLevelClass = (level: number) => {
     switch (level) {
-        case 1:  return "fill-[#ffecec] dark:fill-[#3a0c0c]";
-        case 2:  return "fill-[#ffcaca] dark:fill-[#6b1414]";
-        case 3:  return "fill-[#ff6b6b] dark:fill-[#c92a2a]";
-        case 4:  return "fill-[#800000] dark:fill-[#ff4b4b]";
-        default: return "fill-[#f3f4f6] dark:fill-[#161b22]";
+        case 1:  return "fill-primary/30";
+        case 2:  return "fill-primary/50";
+        case 3:  return "fill-primary/75";
+        case 4:  return "fill-primary";
+        default: return "fill-muted";
     }
 };
 
@@ -48,14 +47,10 @@ const getLevelClass = (level: number) => {
 
 export function GitHubContributionSkeleton() {
     return (
-        <div className="flex flex-col gap-[4px] opacity-10 animate-pulse py-10">
-            {Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="flex gap-[4px]">
-                    {Array.from({ length: 53 }).map((_, j) => (
-                        <div key={j} className="w-[12px] h-[12px] rounded-[3px] bg-foreground/20" />
-                    ))}
-                </div>
-            ))}
+        <div role="status" className="pl-5 pr-16 lg:pl-14 lg:pr-[12.8%]">
+            <span className="sr-only">Loading GitHub contributions…</span>
+            <div className="h-10 w-2/3 bg-muted" />
+            <div className="mt-6 aspect-[53/7] min-h-[100px] w-full bg-muted" />
         </div>
     );
 }
@@ -71,11 +66,9 @@ const WeekColumn = React.memo(function WeekColumn({ week, offset }: { week: Cont
           y={dayIdx * 16}
           width={12}
           height={12}
-          rx={3}
-          ry={3}
           data-date={day.date}
           data-count={day.count}
-          className={cn("outline-none", getLevelClass(day.level))}
+          className={getLevelClass(day.level)}
         >
           <title>{`${day.count === 0 ? "No" : day.count} contributions on ${formatContributionDate(day.date)}`}</title>
         </rect>
@@ -115,7 +108,7 @@ export const GitHubContributionView = React.memo(function GitHubContributionView
       ref={wrapRef}
       onMouseMove={onMove}
       onMouseLeave={() => setTip(null)}
-      className="relative overflow-x-auto scrollbar-hide -mx-6 px-6"
+      className="relative overflow-x-auto"
     >
       <div className="min-w-[760px] md:min-w-0">
         <svg
@@ -129,10 +122,10 @@ export const GitHubContributionView = React.memo(function GitHubContributionView
       </div>
       {tip && (
         <div
-          className="absolute z-10 -translate-x-1/2 -translate-y-full bg-zinc-800 text-white border-none px-3 py-1.5 rounded-lg shadow-xl pointer-events-none whitespace-nowrap"
+          className="absolute z-10 -translate-x-1/2 -translate-y-full bg-foreground text-background px-3 py-1.5 pointer-events-none whitespace-nowrap"
           style={{ left: tip.x, top: tip.y - 10 }}
         >
-          <p className="font-bold text-[10px] md:text-sm">{tip.text}</p>
+          <p className="text-sm font-semibold">{tip.text}</p>
         </div>
       )}
     </div>

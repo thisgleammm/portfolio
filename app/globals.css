@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-sans);
+  --font-heading: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -28,6 +28,7 @@
   --color-ring: var(--ring);
 
   --color-accent-light: var(--accent-light);
+  --color-link-hover: var(--link-hover);
   --color-accent-muted: var(--accent-muted);
 
   --radius-sm: calc(var(--radius) * 0.6);
@@ -37,8 +38,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  --animate-pulse-slow: pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 
   @keyframes bounce-slow {
     0%, 100% { transform: scaleY(1); }
@@ -55,78 +54,81 @@
   --popover-foreground: oklch(0.22 0.008 106.5);
   --primary: oklch(0.45 0.15 27.5);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: oklch(0.895 0.009 106.5);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: oklch(0.895 0.009 106.5);
+  --muted-foreground: oklch(0.43 0.01 106.5);
   --accent: oklch(0.45 0.15 27.5);
   --accent-foreground: oklch(0.985 0 0);
   --accent-light: oklch(0.55 0.15 27.5);
+  --link-hover: var(--primary);
   --accent-muted: oklch(0.45 0.15 27.5 / 10%);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.22 0.008 106.5 / 18%);
+  --input: oklch(0.22 0.008 106.5 / 45%);
   --ring: oklch(0.45 0.15 27.5);
   --radius: 0.625rem;
+  /* Width of the line. The word, the page line and the robot all scale from it. */
+  --tape: clamp(11px, 2.1vw, 30px);
 }
 
 
 .dark {
   --background: oklch(0.22 0.008 106.5);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.22 0.008 106.5);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.22 0.008 106.5);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.55 0.15 15);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.3 0.009 106.5);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted: oklch(0.3 0.009 106.5);
+  --muted-foreground: oklch(0.78 0.008 106.5);
   --accent: oklch(0.55 0.15 15);
   --accent-foreground: oklch(0.985 0 0);
   --accent-light: oklch(0.62 0.15 15);
+  --link-hover: oklch(0.72 0.13 15);
   --accent-muted: oklch(0.55 0.15 15 / 15%);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(1 0 0 / 20%);
+  --input: oklch(1 0 0 / 45%);
   --ring: oklch(0.55 0.15 15);
 }
 
 @layer base {
-  *, ::before, ::after {
-    box-sizing: border-box;
+  html {
+    @apply font-sans;
+    color-scheme: light;
+    scrollbar-color: var(--foreground) transparent;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans, "Inter", ui-sans-serif, system-ui, sans-serif);
+    /* The line is drawn past both screen edges. */
+    overflow-x: clip;
+    caret-color: var(--primary);
     -webkit-font-smoothing: antialiased;
   }
-  html {
-    @apply font-sans;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
   }
-  ::-webkit-scrollbar {
-    display: none;
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
   }
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--accent-muted);
-}
-
-.dark .glass {
-  background: oklch(0.205 0 0 / 70%);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--accent-muted);
-}
-
-.capsule {
-  border-radius: 9999px;
-  border: 1px solid var(--accent-muted);
-  padding: 0.5rem 1.25rem;
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

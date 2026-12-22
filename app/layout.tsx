@@ -1,18 +1,13 @@
 import * as React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Onest } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ClerkProvider } from "@clerk/nextjs";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const onest = Onest({
+  variable: "--font-onest",
   subsets: ["latin"],
 });
 
@@ -61,7 +56,6 @@ export const metadata: Metadata = {
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-import { ScrollProgress } from "@/components/scroll-progress";
 import { Snowfall } from "@/components/snowfall";
 
 export default function RootLayout({
@@ -73,7 +67,7 @@ export default function RootLayout({
     <ClerkProvider>
       <html
         lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased selection:bg-primary/20 selection:text-primary`}
+      className={`${onest.variable} antialiased selection:bg-primary/20 selection:text-primary`}
       suppressHydrationWarning
     >
       <head>
@@ -83,7 +77,6 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://avatars.githubusercontent.com" />
       </head>
       <body className="relative min-h-full flex flex-col">
-        <ScrollProgress />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

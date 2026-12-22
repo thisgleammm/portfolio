@@ -1,56 +1,87 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-07-24T00:00:00.000Z",
+  "generatedAt": "2026-12-22T00:00:00.000Z",
   "title": "Design System: Portfolio - Muhammad Gleam Mulyawan",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Crimson Accent", "canonical": "oklch(0.45 0.15 27.5)" },
-      "neutral-bg": { "role": "neutral", "displayName": "Off-White Canvas", "canonical": "oklch(0.948 0.0053 106.5)" },
-      "neutral-fg": { "role": "neutral", "displayName": "Deep Slate Ink", "canonical": "oklch(0.22 0.008 106.5)" }
+      "crimson": {
+        "role": "primary",
+        "displayName": "Crimson",
+        "canonical": "oklch(0.45 0.15 27.5)"
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "oklch(0.948 0.0053 106.5)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.22 0.008 106.5)"
+      },
+      "field-shade": {
+        "role": "neutral",
+        "displayName": "Field shade",
+        "canonical": "oklch(0.895 0.009 106.5)"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Geist Sans Display", "purpose": "Hero headlines and main titles." },
-      "body": { "displayName": "Geist Sans Body", "purpose": "Standard prose reading." },
-      "mono": { "displayName": "Geist Mono", "purpose": "Metrics, badges, code blocks." }
+      "display": {
+        "displayName": "Onest display",
+        "purpose": "Page and section headings."
+      },
+      "body": {
+        "displayName": "Onest body",
+        "purpose": "Prose."
+      }
     }
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Main button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Main call to action button with crimson background.",
-      "html": "<button class=\"ds-btn-primary\">View Projects</button>",
-      "css": ".ds-btn-primary { background: #a52b2a; color: #ffffff; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px; border: none; cursor: pointer; transition: opacity 0.2s; } .ds-btn-primary:hover { opacity: 0.9; }"
+      "refersTo": "button-default",
+      "description": "Ink pill, crimson on hover. One per view.",
+      "html": "<button class=\"ds-cta\">Open LinkedIn</button>",
+      "css": ".ds-cta { height: 56px; padding: 0 28px; border: 0; border-radius: 9999px; background: oklch(0.22 0.008 106.5); color: oklch(0.948 0.0053 106.5); font: 600 18px Onest, sans-serif; cursor: pointer; } .ds-cta:hover { background: oklch(0.45 0.15 27.5); }"
     },
     {
-      "name": "Capsule Tag",
-      "kind": "chip",
-      "refersTo": "capsule",
-      "description": "Status and tech stack pill badge.",
-      "html": "<span class=\"ds-capsule\">Next.js 16</span>",
-      "css": ".ds-capsule { border-radius: 9999px; border: 1px solid rgba(165, 43, 42, 0.15); padding: 4px 12px; font-size: 12px; font-family: monospace; color: #30302e; background: transparent; }"
+      "name": "Zone",
+      "kind": "card",
+      "refersTo": "zone",
+      "description": "Solid crimson area with square corners.",
+      "html": "<div class=\"ds-zone\">Oil Seal Detection</div>",
+      "css": ".ds-zone { padding: 28px; background: oklch(0.45 0.15 27.5); color: oklch(0.985 0 0); font: 800 32px/1.05 Onest, sans-serif; letter-spacing: -0.03em; }"
     }
   ],
   "narrative": {
-    "northStar": "The Engineering Precision Lab",
-    "overview": "A refined, performance-focused personal portfolio interface for a full-stack engineer. Built on a clean neutral foundation with high-contrast typography, strict spatial discipline, and deliberate crimson accent highlights.",
+    "northStar": "The Line-Follower Track",
+    "overview": "One unbroken line writes the name and leads past every project to a finish zone. A small robot follows it as the visitor scrolls.",
     "keyCharacteristics": [
-      "High-contrast neutral background",
-      "Crisp typography with Geist Sans and Geist Mono",
-      "Deep crimson accent used exclusively for key focus areas"
+      "One line through every page",
+      "Off-white field, ink tape, crimson zones",
+      "One typeface, Onest",
+      "Flat, square zones and pill buttons"
     ],
     "rules": [
-      { "name": "The Rarity Accent Rule", "body": "The primary crimson accent must appear on ≤10% of any visible screen area.", "section": "colors" },
-      { "name": "The Border Over Shadow Rule", "body": "Depth is established through subtle 1px structural borders and color tinting rather than heavy ambient box-shadows.", "section": "elevation" }
+      {
+        "name": "Clear column",
+        "body": "Every section leaves the line's current column empty.",
+        "section": "layout"
+      },
+      {
+        "name": "Solid crimson",
+        "body": "Crimson appears as solid areas, never as tints behind text or gradients.",
+        "section": "colors"
+      }
     ],
     "dos": [
-      "Do maintain a strict 65–75ch line length limit on long prose blocks.",
-      "Do use Geist Mono for technical metrics and code references."
+      "Do put LinkedIn first wherever there is a main action.",
+      "Do label drawings as illustrations."
     ],
     "donts": [
-      "Don't use heavy wide drop shadows combined with borders.",
-      "Don't use decorative text gradients."
+      "Don't run the line across text.",
+      "Don't add glass, gradients, shadows or rounded cards."
     ]
   }
 }

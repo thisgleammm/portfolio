@@ -4,14 +4,10 @@ import React, { useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLiveChat, Message } from "@/hooks/use-live-chat";
 import { useUser, SignInButton } from "@clerk/nextjs";
-import { Send, Hash, Users, Ghost, ArrowDown, X, MessageSquareLock } from "lucide-react";
+import { Send, Users, ArrowDown, X } from "lucide-react";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-/**
- * Aesthetic: Cyber-Ghost Minimal (Navbar Variant)
- * DFII: 14
- */
 
 export function LiveChatWidget() {
   const { user, isSignedIn } = useUser();
@@ -58,152 +54,91 @@ export function LiveChatWidget() {
 
   return (
     <>
-      <button
+      <Button
+        variant="ghost"
+        size="lg"
         onClick={() => setIsOpen(!isOpen)}
-        className={cn(
-          "glass capsule items-center gap-2 text-sm font-medium transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-primary outline-none hidden sm:flex",
-          isOpen ? "bg-accent-muted text-primary" : "hover:bg-accent-muted"
-        )}
+        aria-expanded={isOpen}
+        className="max-sm:size-10 max-sm:px-0"
       >
-        <Users className="w-4 h-4" />
-        Live Room
-        {!isOpen && messages.length > 0 && (
-          <span className="relative flex h-2 w-2 ml-0.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500 border border-white dark:border-background"></span>
-          </span>
-        )}
-      </button>
+        <Users aria-hidden="true" className="size-5" />
+        <span className="max-sm:sr-only">Live Room</span>
+        {!isOpen && messages.length > 0 && <span aria-hidden="true" className="size-2 rounded-full bg-primary" />}
+      </Button>
 
-      {/* Mobile Icon Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className={cn(
-          "glass capsule p-2 items-center justify-center flex sm:hidden hover:bg-accent-muted transition-colors focus-visible:ring-2 focus-visible:ring-primary outline-none",
-          isOpen ? "bg-accent-muted text-primary" : "hover:bg-accent-muted text-foreground"
-        )}
-      >
-        <Users className="w-5 h-5 relative" />
-        {!isOpen && messages.length > 0 && (
-           <span className="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full border border-background animate-pulse" />
-        )}
-      </button>
-
-      {/* Popover Modal fixed to screen */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="fixed top-[88px] right-4 md:right-6 w-[380px] md:w-[440px] max-w-[calc(100vw-32px)] h-[580px] md:h-[650px] max-h-[calc(100vh-120px)] flex flex-col pointer-events-auto border border-border bg-background rounded-3xl overflow-hidden shadow-2xl z-[100]"
+          <motion.section
+            aria-label="Live Room"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed right-4 top-[80px] z-[100] flex h-[600px] max-h-[calc(100dvh-100px)] w-[440px] max-w-[calc(100vw-32px)] flex-col overflow-hidden border-[3px] border-foreground bg-background md:right-6"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-accent-muted/10 dark:border-white/5 bg-background/50">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30">
-                    <Hash className="w-4 h-4 text-primary" />
-                  </div>
-                  {isConnected && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 border-2 border-background rounded-full animate-pulse" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-sm font-black uppercase tracking-widest leading-none">Global Hub</h3>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-tight mt-1">
-                    {messages.length} Chats • {isConnected ? "Listening" : "Connecting"}
-                  </p>
-                </div>
+            <div className="flex items-center justify-between gap-4 border-b-[3px] border-foreground py-3 pl-5 pr-3">
+              <div>
+                <h2 className="text-xl">Live Room</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {isConnected ? `${messages.length} ${messages.length === 1 ? "message" : "messages"}` : "Connecting…"}
+                </p>
               </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-full hover:bg-accent-muted transition-colors"
-                >
-                  <X className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </div>
+              <Button variant="ghost" size="icon-lg" onClick={() => setIsOpen(false)} aria-label="Close Live Room">
+                <X aria-hidden="true" className="size-5" />
+              </Button>
             </div>
 
-            {/* Messages */}
             <div
               ref={scrollRef}
               onScroll={handleScroll}
               data-lenis-prevent="true"
-              className="flex-1 overflow-y-auto px-5 py-6 space-y-6 scroll-smooth scrollbar-hide overscroll-contain"
+              className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5"
             >
-              {messages.length === 0 && (
-                <div className="h-full flex flex-col items-center justify-center opacity-40">
-                  <MessageSquareLock className="w-8 h-8 mb-2" />
-                  <p className="text-xs font-mono uppercase tracking-widest text-center">No Signals Detected</p>
-                </div>
+              {isConnected && messages.length === 0 && (
+                <p className="flex h-full items-center justify-center text-center text-muted-foreground">
+                  No messages yet. Say hello.
+                </p>
               )}
-              
+
               <AnimatePresence initial={false}>
                 {messages.map((msg) => (
-                  <MessageItem
-                    key={msg.id}
-                    message={msg}
-                  />
+                  <MessageItem key={msg.id} message={msg} />
                 ))}
               </AnimatePresence>
             </div>
 
-            {/* Floating Scroll Down button */}
             {!isAtBottom && (
-              <motion.button
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
+              <Button
+                size="icon-lg"
                 onClick={scrollToBottom}
-                className="absolute bottom-24 right-5 p-2 rounded-full bg-primary text-white shadow-lg hover:scale-110 active:scale-95 transition-transform drop-shadow-md z-10"
+                aria-label="Jump to the newest message"
+                className="absolute bottom-24 right-5 z-10"
               >
-                <ArrowDown className="w-4 h-4" />
-              </motion.button>
+                <ArrowDown aria-hidden="true" className="size-5" />
+              </Button>
             )}
 
-            {/* Input / Auth */}
             {isSignedIn ? (
-              <form
-                onSubmit={handleSendMessage}
-                className="p-4 bg-background/50 border-t border-accent-muted/10 dark:border-white/5 relative z-10"
-              >
-                <div className="relative group flex items-center gap-2">
-                  <div className="flex-1 relative">
-                    <input
-                      name="message"
-                      placeholder="Send a thought..."
-                      autoComplete="off"
-                      className="w-full px-4 py-3 bg-muted/30 border border-accent-muted/10 focus:border-primary/30 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/50 text-xs font-medium pr-10"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2 text-muted-foreground/30">
-                      <Ghost className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="p-3 bg-primary text-white rounded-2xl hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-[0_5px_15px_rgba(var(--primary-rgb),0.3)] shrink-0"
-                  >
-                    <Send className="w-4 h-4" />
-                  </button>
-                </div>
+              <form onSubmit={handleSendMessage} className="flex items-center gap-2 border-t-[3px] border-foreground p-3">
+                <input
+                  name="message"
+                  aria-label="Message"
+                  placeholder="Write a message…"
+                  autoComplete="off"
+                  className="h-12 min-w-0 flex-1 bg-muted px-4 placeholder:text-muted-foreground"
+                />
+                <Button type="submit" size="icon-lg" aria-label="Send message" className="size-12">
+                  <Send aria-hidden="true" className="size-5" />
+                </Button>
               </form>
             ) : (
-              <div className="p-6 bg-background/50 border-t border-accent-muted/10 text-center relative z-10">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
-                  Authentication Required
-                </p>
+              <div className="border-t-[3px] border-foreground p-4">
                 <SignInButton mode="modal">
-                  <button className="px-6 py-2.5 bg-foreground text-background dark:bg-white dark:text-black rounded-full text-[10px] font-black uppercase tracking-[0.2em] hover:scale-105 transition-all w-full">
-                    Establish Identity
-                  </button>
+                  <Button size="cta" className="w-full">Log in to send a message</Button>
                 </SignInButton>
               </div>
             )}
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
     </>
@@ -237,7 +172,7 @@ function MessageItem({ message }: { message: Message }) {
     >
       {!message.isMe && (
         <div className="relative shrink-0 mt-1">
-          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl overflow-hidden border border-accent-muted/20 bg-muted/20">
+          <div className="size-10 overflow-hidden rounded-full bg-muted">
             <Image
               src={message.userImage || "https://api.dicebear.com/7.x/avataaars/svg?seed=Ghost"}
               alt={message.userName}
@@ -254,25 +189,25 @@ function MessageItem({ message }: { message: Message }) {
         message.isMe ? "items-end" : "items-start",
         (videoId || imageUrl) && "w-[95%] md:w-[85%]"
       )}>
-        <div className="flex items-center gap-1.5 px-1">
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">{message.userName}</span>
-          <span className="text-[9px] font-mono text-muted-foreground/30 italic">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold">{message.userName}</span>
+          <span className="shrink-0 text-sm text-muted-foreground">
             {new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
 
         <div className={cn(
-          "relative px-4 py-3 rounded-2xl text-[13px] font-medium leading-relaxed tracking-tight break-words",
+          "relative break-words px-4 py-3",
           message.isMe
-            ? "bg-primary text-white rounded-tr-none shadow-md"
-            : "bg-muted/40 text-foreground rounded-tl-none border border-accent-muted/5 dark:bg-white/5",
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted",
           (videoId || imageUrl) && "w-full"
         )}>
           {/* Format links loosely */}
           <span className="whitespace-pre-wrap">
             {message.content.split(/(\s+)/).map((part, i) => 
               part.match(/^https?:\/\//) ? (
-                <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 opacity-90 hover:opacity-100 transition-opacity">
+                <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
                   {part}
                 </a>
               ) : (
@@ -282,7 +217,7 @@ function MessageItem({ message }: { message: Message }) {
           </span>
 
           {videoId && (
-            <div className="mt-3 relative w-full aspect-video rounded-xl overflow-hidden bg-black/20 shadow-lg border border-white/10">
+            <div className="mt-3 relative w-full aspect-video overflow-hidden bg-muted">
               <iframe
                 title={`YouTube thumbnail ${videoId}`}
                 src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
@@ -294,12 +229,12 @@ function MessageItem({ message }: { message: Message }) {
           )}
 
           {imageUrl && (
-            <div className="mt-3 relative w-full rounded-xl overflow-hidden shadow-lg border border-accent-muted/10">
+            <div className="mt-3 relative w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imageUrl}
                 alt="Chat attachment"
-                className="w-full h-auto max-h-[300px] object-cover rounded-xl"
+                className="w-full h-auto max-h-[300px] object-cover"
                 loading="lazy"
               />
             </div>

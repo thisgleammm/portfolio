@@ -1,131 +1,115 @@
 ---
 name: Portfolio - Muhammad Gleam Mulyawan
-description: High-performance portfolio design system with crisp typography and subtle crimson accent
+description: A robot line-follower track. One line writes the name, then leads to every project.
 colors:
-  primary: "#a52b2a"
-  primary-dark: "#bd3742"
-  neutral-bg: "#f5f4ef"
-  neutral-fg: "#30302e"
-  neutral-muted: "#f7f7f7"
-  border: "#eaeaea"
+  crimson: "oklch(0.45 0.15 27.5)"
+  crimson-dark-theme: "oklch(0.55 0.15 15)"
+  field: "oklch(0.948 0.0053 106.5)"
+  ink: "oklch(0.22 0.008 106.5)"
+  field-shade: "oklch(0.895 0.009 106.5)"
+  ink-soft: "oklch(0.43 0.01 106.5)"
+  paper: "oklch(0.985 0 0)"
 typography:
   display:
-    fontFamily: "var(--font-geist-sans), Inter, sans-serif"
-    fontSize: "clamp(2rem, 5vw, 4rem)"
-    fontWeight: 600
-    lineHeight: 1.1
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 4.2vw, 3.75rem)"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 2.7vw, 2.4rem)"
+    fontWeight: 800
+    lineHeight: 1.05
     letterSpacing: "-0.03em"
   body:
-    fontFamily: "var(--font-geist-sans), Inter, sans-serif"
-    fontSize: "1rem"
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.6
-  mono:
-    fontFamily: "var(--font-geist-mono), monospace"
+    lineHeight: 1.55
+  caption:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
+    fontWeight: 400
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "10px"
-  full: "9999px"
-spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "32px"
+  zone: "0px"
+  pill: "9999px"
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "#ffffff"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
-  button-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.neutral-fg}"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
+  button-default:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.field}"
+    rounded: "{rounded.pill}"
+    height: "56px"
+    padding: "0 28px"
+  button-default-hover:
+    backgroundColor: "{colors.crimson}"
+    textColor: "{colors.paper}"
+  button-on-primary:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+  zone:
+    backgroundColor: "{colors.crimson}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.zone}"
 ---
 
 # Design System: Portfolio - Muhammad Gleam Mulyawan
 
-## 1. Overview
+## Overview
 
-**Creative North Star: "The Engineering Precision Lab"**
+**Creative North Star: "The Line-Follower Track"**
 
-A refined, performance-focused personal portfolio interface for a full-stack engineer. Built on a clean neutral foundation with high-contrast typography, strict spatial discipline, and deliberate crimson accent highlights (`oklch(0.45 0.15 27.5)`).
+Gleam won a robotic line-follower competition, and the site is the track. One unbroken line enters at the left edge, writes "gleam", then runs past every project to a finish zone where the visitor gets in touch. A small robot drives the name on load and follows the line as the visitor scrolls. The line is the only decoration, so everything else stays plain.
 
-The design emphasizes clarity, smooth scroll transitions (Lenis + GSAP), and functional aesthetics over generic decoration. Glassmorphism is used sparingly for floating capsules and sticky navigation.
+## Colors
 
-**Key Characteristics:**
-- High-contrast, clean neutral background (`oklch(0.948 0.0053 106.5)`)
-- Crisp variable typography with Geist Sans and Geist Mono
-- Deep crimson accent used exclusively for focus, primary actions, and key status badges
-- Capsule pill components and micro-borders (`1px solid var(--accent-muted)`)
+Tokens live in `app/globals.css`. The palette predates the redesign and was kept at the owner's request.
 
-## 2. Colors
+- **Field / ink:** page and text. The dark theme swaps them, so the tape turns white.
+- **Crimson:** the robot, zones (hero project, finish), selected and hover states. Used as solid areas or not at all.
+- **Field shade:** ground for illustrations, screenshots and inputs.
+- **Ink soft:** secondary text only.
 
-A restrained palette of warm-neutral surfaces paired with a strong crimson accent.
+No second accent colour. Links turn crimson on hover through `link-hover`, which is a lighter rose in the dark theme so it stays readable. Never use plain crimson for body-size text on the dark field.
 
-### Primary
-- **Deep Crimson / Rust** (`#a52b2a` / `oklch(0.45 0.15 27.5)`): Reserved for primary calls to action, focus rings, active links, and prominent badges.
+## Typography
 
-### Neutral
-- **Off-White Canvas** (`#f5f4ef` / `oklch(0.948 0.0053 106.5)`): Main light mode background.
-- **Deep Slate Ink** (`#30302e` / `oklch(0.22 0.008 106.5)`): Primary body text and dark mode background.
-- **Subtle Muted Surface** (`#f7f7f7` / `oklch(0.97 0 0)`): Card backgrounds and secondary containers.
-- **Soft Border** (`#eaeaea` / `oklch(0.922 0 0)`): Subtle 1px structural dividing lines.
+Onest throughout, loaded with `next/font`. Hierarchy comes from size and weight: 800 for headings, 600 for links and short facts, 400 for prose. Prose is capped near 58 characters. Headings stand alone: no label above them, no section numbers.
 
-### Named Rules
-**The Rarity Accent Rule.** The primary crimson accent must appear on ≤10% of any visible screen area. Its functional clarity comes from selective restraint.
+## Layout
 
-## 3. Typography
+- Board width is 1440px, centred. Side padding is 20px on phones and 56px on wide screens.
+- The line lives in fixed columns: 31px from the left or right edge on phones; 7.6%, 50% and 92.7% on wide screens.
+- Every section keeps the current column empty. On phones that means 64px of padding on the line's side.
+- `--tape` (11px to 30px) sets the line's width. Corners, the robot and the finish box scale from it.
+- Sections differ in size and side. Do not repeat one image-and-text row down a page.
 
-**Display & Body Font:** Geist Sans (`var(--font-geist-sans)`)
-**Code & Accent Font:** Geist Mono (`var(--font-geist-mono)`)
+## Elevation & Depth
 
-### Hierarchy
-- **Display** (600/700 weight, `clamp(2rem, 5vw, 4rem)`, line-height 1.1, tracking `-0.03em`): Hero headlines and major section titles.
-- **Headline** (600 weight, 1.5rem–2rem, line-height 1.2): Card and component headers.
-- **Body** (400 weight, 1rem, line-height 1.6): Standard prose (capped at 65–75ch for optimal reading).
-- **Label / Code** (Geist Mono, 500 weight, 0.875rem, letter-spacing `0.02em`): Badges, metrics, code snippets, timestamps.
+Flat. No shadows, blur or transparency layers. The line passes behind content; the robot drives above it. Panels that float (Live Room, page search) use a solid field and a 3px ink border.
 
-## 4. Elevation
+## Shapes
 
-The system is primarily flat with subtle borders and glassmorphic overlays.
+Zones, images and panels have square corners. Buttons are pills. The line turns with a radius of twice its width.
 
-### Elevation Principles
-- **Flat Surface Default:** Containers rely on subtle 1px borders (`var(--border)` or `var(--accent-muted)`) rather than heavy drop shadows.
-- **Glass Overlay:** Sticky navigation and floating pills use `backdrop-filter: blur(8px)` with semi-transparent background (`rgba(255, 255, 255, 0.7)` light / `oklch(0.205 0 0 / 70%)` dark).
+## Components
 
-### Named Rules
-**The Border Over Shadow Rule.** Depth is established through subtle 1px structural borders and color tinting rather than heavy ambient box-shadows.
+- **Track** (`components/track.tsx`): wraps a page and draws the line through every `[data-track-turn]` in document order. Pages without the word begin with `TrackStart`. Inside `[data-track-invert]` the line turns light.
+- **Turn:** the spacer between sections that moves the line to another column.
+- **Robot:** also marks the current page in the phone menu, the missing page, and loading.
+- **ProjectVisual** (`components/project-art.tsx`): a real screenshot, or a flat drawing captioned "Illustration" when none exists.
+- **Footer:** the finish zone. The last column before it must be the right one.
+- **Button:** ink pill that turns crimson on hover; `onPrimary` for crimson zones; `cta` for the one main action.
 
-## 5. Components
+Motion is the robot and little else. It holds still when the visitor asks for reduced motion.
 
-### Buttons
-- **Shape:** 8px rounded corner (`--radius-md` = `0.625rem * 0.8`).
-- **Primary:** `bg-primary` (`#a52b2a`), `text-primary-foreground` (`#ffffff`), hover opacity transition.
-- **Outline:** `border-border`, `bg-background`, hover `bg-muted`.
+## Do's and Don'ts
 
-### Capsule Pills
-- **Style:** Fully rounded (`rounded-full`), `border: 1px solid var(--accent-muted)`, padding `0.5rem 1.25rem`. Used for tech stack tags, status indicators, and chip controls.
-
-### Cards & Containers
-- **Corner Radius:** 10px (`var(--radius)`).
-- **Background:** `bg-card` with 1px border.
-
-### Navigation Bar
-- **Style:** Floating glass container (`.glass`), sticky top, subtle blur backdrop.
-
-## 6. Do's and Don'ts
-
-### Do:
-- **Do** maintain a strict 65–75ch line length limit on long prose blocks.
-- **Do** use Geist Mono for technical metrics, dates, and code references.
-- **Do** ensure crimson accents stand out by avoiding secondary bright colors.
-
-### Don't:
-- **Don't** use heavy wide drop shadows (blur ≥ 16px) combined with borders.
-- **Don't** use tight display letter-spacing less than `-0.04em`.
-- **Don't** add decorative text gradients (`background-clip: text`); use crisp solid colors.
+- **Do** put LinkedIn first wherever there is a main action.
+- **Do** label drawings as illustrations.
+- **Do** add projects in `lib/projects.ts`; the pages read from there.
+- **Don't** run the line across text.
+- **Don't** add glass, gradients, shadows, rounded cards or monospace labels.
+- **Don't** fade sections in on scroll.
+- **Don't** publish figures without a source.
